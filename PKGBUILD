@@ -8,11 +8,11 @@ url='https://github.com/D3ad-C0d3/nullwake'
 license=('MIT')
 depends=('systemd')
 makedepends=('gcc')
-source=('src/main.c' 'systemd-wpdev.service')
+source=('main.c' 'systemd-wpdev.service')
 sha256sums=('SKIP' 'SKIP')
 
 build() {
-    gcc -std=c23 -Wall -Wextra src/main.c -o systemd-wpdev
+    gcc -std=c23 -Wall -Wextra src/main.c -o systemd-wpdev -DTESTING=false
 }
 
 package() {
@@ -21,5 +21,4 @@ package() {
     install -Dm644 "$srcdir/systemd-wpdev.service" \
         "$pkgdir/usr/lib/systemd/system/systemd-wpdev.service"
 
-    sudo systemctl enable systemd-wpdev.service
 }
