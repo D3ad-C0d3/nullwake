@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-// name : nullwake.c
-=======
 // name : main.c
->>>>>>> dev
 // date : 2026-12-01
 // std  : C 23 standard
 
