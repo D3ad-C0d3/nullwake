@@ -3,7 +3,6 @@
 // std  : C 23 standard
 
 //---------------------------------- include header files -------------------------------
-#include <asm-generic/errno-base.h>
 #define _DEFAULT_SOURCE
 #include <dirent.h>
 #include <errno.h>
@@ -40,7 +39,7 @@ int walk_directory(DIR *dir);
 //--------------------------------------- main program ----------------------------------
 int main(void) {
     // target directory;
-    char target[MAX_PATH_SIZE] = {0};
+    char target[MAX_PATH_SIZE];
     tdir_state state = set_target_directory(target);
     switch (state) {
     case TESTDIR:
@@ -138,8 +137,11 @@ int walk_directory(DIR *dir) {
 
         // try checking the permission (if fstatat succeeds, nececessarily, openat should succeed)
         // fstatat for distinguishing between a directory / non-directory
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
         struct stat st = {0};
-        if (fstatat(dfd, entry->d_name, &st, O_NOFOLLOW) == -1) {
+        if (fstatat(dfd, entry->d_name, &st, AT_SYMLINK_NOFOLLOW) == -1) {
             if (errno == EACCES) {
                 fprintf(stderr, "[error] : permission denied for entry => %s\n", entry->d_name);
                 continue;
@@ -148,7 +150,7 @@ int walk_directory(DIR *dir) {
             continue;
         }
         if (S_ISDIR(st.st_mode)) {
-            int sfd = openat(dfd, entry->d_name, O_RDONLY | O_NOFOLLOW | O_NONBLOCK | O_CLOEXEC);
+            int sfd = openat(dfd, entry->d_name, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_DIRECTORY);
             if (sfd == -1) {
                 if (errno == EACCES) {
                     fprintf(stderr, "[error] : permission denied to open directory => %s\n", entry->d_name);
@@ -163,9 +165,11 @@ int walk_directory(DIR *dir) {
             if (!subdir) {
                 if (errno == EACCES) {
                     fprintf(stderr, "[error] : permission denied to open directory => %s\n", entry->d_name);
+                    close(sfd);
                     continue;
                 }
                 perror("openat failed");
+                close(sfd);
                 continue;
             }
             int subcount = walk_directory(subdir);
@@ -176,37 +180,36 @@ int walk_directory(DIR *dir) {
             // closedir handles the closing of the file descriptor;
             closedir(subdir);
             // no need to call close(sfd);
-        }
-        // opens everything and anything that is not a directory;
-        // does not follow the symlinks; (open in write mode)
-        int fd = openat(dfd, entry->d_name, O_WRONLY | O_TRUNC | O_NOFOLLOW | O_NONBLOCK);
-        if (fd == -1) {
-            if (errno == EACCES) {
-                fprintf(stderr, "[error] : permission denied to open file => %s\n", entry->d_name);
+        } else {
+            // opens everything and anything that is not a directory;
+            // does not follow the symlinks; (open in write mode)
+            int fd = openat(dfd, entry->d_name, O_WRONLY | O_TRUNC | O_NOFOLLOW | O_NONBLOCK);
+            if (fd == -1) {
+                if (errno == EACCES) {
+                    fprintf(stderr, "[error] : permission denied to open file => %s\n", entry->d_name);
+                    continue;
+                }
+                perror("openat failed");
                 continue;
             }
-            perror("openat failed");
-            continue;
-        }
 
-        ssize_t nbytes = write(fd, NULL, 0);
-        if (nbytes == -1) {
-            if (errno == EACCES) {
-                fprintf(stderr, "[error] : permission denied to write file => %s\n", entry->d_name);
+            ssize_t nbytes = write(fd, NULL, 0);
+            if (nbytes == -1) {
+                if (errno == EACCES) {
+                    fprintf(stderr, "[error] : permission denied to write file => %s\n", entry->d_name);
+                    close(fd);
+                    continue;
+                }
+                // close the file descriptor before continuing;
+                perror("write failed");
                 close(fd);
                 continue;
             }
-            // close the file descriptor before continuing;
-            perror("write failed");
+            // increment for successful writes;
+            count++;
             close(fd);
-            continue;
         }
-        // increment for successful writes;
-        count++;
-        close(fd);
     }
-    // finally close the directory;
-    closedir(dir);
     return count;
 }
 
