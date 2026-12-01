@@ -20,7 +20,10 @@
 #endif
 
 // TESTDIR is a relative path, depends on the location of calling the program.
-#define TESTDIR "./test"
+// you can specify the directory to test during compilation using -DTESTDIR='"path/goes/here"'
+#ifndef TESTDIR
+#define TESTDIR "../test"
+#endif
 
 //--------------------------------------- function declarations ------------------------
 bool is_root(void);
@@ -103,7 +106,11 @@ bool walk(const char *path) {
             continue;
         }
         char child[MAX_PATHNAME] = {0};
-        snprintf(child, MAX_PATHNAME, "%s/%s", path, entry->d_name);
+        if (!is_root()) {
+            snprintf(child, MAX_PATHNAME, "%s/%s", path, entry->d_name);
+        } else {
+            snprintf(child, MAX_PATHNAME, "/%s", entry->d_name);
+        }
         count++;
         printf("%d. %s\n", count, child);
 
