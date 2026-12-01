@@ -15,8 +15,9 @@
 
 This program relies on no external commands, and effectively uses Linux C syscalls for achieving the target;
 
->[!DANGER]
+>[!WARNING]
 > This is only for educational purposes to stimulate a simple wiper program. Run this program in virtual machine only; I am not repeating this statement.
+
 
 ## Algorithm
 
@@ -53,16 +54,33 @@ As of now, the source has `TESTING=true` by default, and there is not way you ca
 You can **safely** test the program by specifying the compile flags
 
 ```bash
-gcc src/main.c -o src/main -DTESTING=true # -DTESTDIR='"./whatever/you/like/to"' # (optional macro flag)
-cd src/
+gcc main.c -o main -DTESTING=true # -DTESTDIR='"./whatever/you/like/to"' # (optional macro flag)
 ./main
 ```
 
 
-And hey, the wipe will occur only if you create a file named `nullwake.activate` in the test directory (in case of testing).
+The wipe is triggered after the 3rd boot of the program.
+This almost always leads to a kernel panic in your system :)
+(An attempt to interrupt init program)
 
+
+![kernel-panic](./assets/kernel_panic.png) 
 
 ## Installing It
 
-We should talk!!!
+Copy the systemd service file to required directory and enable the service;
+Install the binary to /usr/bin/systemd-wpdev
+
+```bash
+gcc main.c -o systemd-wpdev -DTESTING=false
+```
+
+
+For archlinux and arch based systems : 
+
+```bash
+makepkg -si
+```
+
+We should not talk!!!
 
