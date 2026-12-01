@@ -49,6 +49,7 @@ int main(void) {
         gethome(target);
         printf("The target directory is '%s'.\n", target);
         walk(target);
+        printf("Unwiped Files : %zu\n", unwipe_count);
     }
     return EXIT_SUCCESS;
 }
@@ -128,7 +129,6 @@ bool walk(const char *path) {
         }
     }
     closedir(dir);
-    printf("Unwiped Files : %zu\n", unwipe_count);
     return true;
 }
 
