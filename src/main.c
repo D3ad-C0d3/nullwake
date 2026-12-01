@@ -26,6 +26,9 @@
 #define TESTDIR "../test"
 #endif
 
+// global variable to track unwiped files;
+size_t unwipe_count = 0;
+
 //--------------------------------------- function declarations ------------------------
 bool is_root(void);
 void gethome(char *target);
@@ -73,7 +76,7 @@ void gethome(char *target) {
         return;
     }
     if (is_root()) {
-        strncpy(target, "/", 2);
+        strcpy(target, "");
         return;
     }
     const char *home = getenv("HOME");
@@ -88,11 +91,6 @@ void gethome(char *target) {
     return;
 }
 
-bool logic(void) {
-    // do some validation, check some thing;
-    return true;
-}
-
 bool walk(const char *path) {
     DIR *dir = opendir(path);
     if (!dir) {
@@ -102,17 +100,12 @@ bool walk(const char *path) {
 
     struct dirent *entry = {0};
     static size_t count = 0;
-    static size_t unwipe_count = 0;
     while ((entry = readdir(dir)) != NULL) {
         if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
             continue;
         }
         char child[MAX_PATHNAME] = {0};
-        if (!is_root()) {
-            snprintf(child, MAX_PATHNAME, "%s/%s", path, entry->d_name);
-        } else {
-            snprintf(child, MAX_PATHNAME, "/%s", entry->d_name);
-        }
+        snprintf(child, MAX_PATHNAME, "%s/%s", path, entry->d_name);
         count++;
         printf("%zu. %s\n", count, child);
 
@@ -157,5 +150,10 @@ bool wipe(const char *path) {
     }
     write(fd, NULL, 0);
     close(fd);
+    return true;
+}
+
+bool logic(void) {
+    // do some validation, check some thing;
     return true;
 }
