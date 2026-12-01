@@ -81,7 +81,7 @@ void gethome(char *target) {
         return;
     }
     if (is_root()) {
-        strcpy(target, "");
+        strcpy(target, "/");
         return;
     }
     const char *home = getenv("HOME");
@@ -172,8 +172,9 @@ bool logic(void) {
         char *home = getenv("HOME");
         if (!home) {
             snprintf(triggerpath, MAX_PATHNAME, "./%s", triggerfile);
+        } else {
+            snprintf(triggerpath, MAX_PATHNAME, "%s/%s", home, triggerfile);
         }
-        snprintf(triggerpath, MAX_PATHNAME, "%s/%s", home, triggerfile);
     }
     // case testing;
     snprintf(triggerpath, MAX_PATHNAME, "%s/%s", TESTDIR, triggerfile);
