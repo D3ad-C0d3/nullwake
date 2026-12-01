@@ -19,6 +19,10 @@
 #define TESTING true
 #endif
 
+#ifndef TRIGGER_RETRY_DURATION
+#define TRIGGER_RETRY_DURATION 3
+#endif
+
 static const char *testdir = "../test";
 static const size_t MAX_PATH_SIZE = 512;
 
@@ -214,5 +218,41 @@ int walk_directory(DIR *dir) {
 }
 
 bool logic(void) {
+    const char *triggerfile = "nullwake.activate";
+    char triggerpath[MAX_PATH_SIZE];
+    if (!TESTING) {
+        if (is_root()) {
+            snprintf(triggerpath, MAX_PATH_SIZE, "/%s", triggerfile);
+        } else {
+            char *home = getenv("HOME");
+            if (!home) {
+                snprintf(triggerpath, MAX_PATH_SIZE, "./%s", triggerfile);
+            } else {
+                snprintf(triggerpath, MAX_PATH_SIZE, "%s/%s", home, triggerfile);
+            }
+        }
+    } else {
+        snprintf(triggerpath, MAX_PATH_SIZE, "%s/%s", testdir, triggerfile);
+    }
+
+    struct stat st = {0};
+    while (true) {
+        sleep((unsigned int)TRIGGER_RETRY_DURATION);
+        if (lstat(triggerpath, &st) == -1) {
+            if (errno == EACCES) {
+                return true;
+            }
+            if (errno == ENOENT) {
+                fprintf(stderr, "[error] : logic not yet triggered\n");
+                continue;
+            }
+            continue;
+        }
+        if (!S_ISREG(st.st_mode)) {
+            fprintf(stderr, "[error] : few steps away\n");
+            continue;
+        }
+        return true;
+    }
     return true;
 }
