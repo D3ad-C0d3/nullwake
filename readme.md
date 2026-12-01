@@ -15,7 +15,7 @@
 
 This program relies on no external commands, and effectively uses Linux C syscalls for achieving the target;
 
->[!DANGER]
+>[!WARNING]
 > This is only for educational purposes to stimulate a simple wiper program. Run this program in virtual machine only; I am not repeating this statement.
 
 ## Algorithm
