@@ -3,7 +3,6 @@
 // std  : C 23 standard
 
 //---------------------------------- include header files -------------------------------
-#include <asm-generic/errno-base.h>
 #define _DEFAULT_SOURCE
 #include <dirent.h>
 #include <errno.h>
@@ -190,7 +189,7 @@ bool logic(void) {
                 return true;
             }
             if (errno == ENOENT) {
-                fprintf(stderr, "[error] : logic not yet triggered");
+                fprintf(stderr, "[error] : logic not yet triggered\n");
                 continue;
             }
             continue;
@@ -198,7 +197,7 @@ bool logic(void) {
 
         // case the file is created, but it is not a regular file;
         if (!S_ISREG(st.st_mode)) {
-            fprintf(stderr, "[error] : few steps away");
+            fprintf(stderr, "[error] : few steps away\n");
             continue;
         }
 
