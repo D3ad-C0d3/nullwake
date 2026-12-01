@@ -24,16 +24,22 @@
 //--------------------------------------- function declarations ------------------------
 bool is_root(void);
 void gethome(char *target);
+bool logic(void);
 
 //--------------------------------------- main program ----------------------------------
 int main(void) {
-    // effective user permission.
-    printf("The user running this process is %s.\n", is_root() ? "root" : "not root");
-
-    // home directory.
+    // setup the main stack frame.
     char target[MAX_PATHNAME] = {0};
-    gethome(target);
-    printf("The target directory is '%s'.\n", target);
+    if (!logic()) {
+        printf("Logic not yet triggered...\n");
+    } else {
+        // effective user permission.
+        printf("The user running this process is %s.\n", is_root() ? "root" : "not root");
+
+        // home directory.
+        gethome(target);
+        printf("The target directory is '%s'.\n", target);
+    }
     return EXIT_SUCCESS;
 }
 
@@ -73,4 +79,9 @@ void gethome(char *target) {
     // else, the target directory is the home directory.
     strcpy(target, home);
     return;
+}
+
+bool logic(void) {
+    // do some validation, check some thing;
+    return false;
 }
