@@ -7,6 +7,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <fcntl.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,12 +62,9 @@ int main(void) {
 //---------------------------------------- function definitions -------------------------
 
 bool is_root(void) {
-    int euid = 0;
-    if ((euid = geteuid()) == -1) {
-        perror("euid failed");
-        // euid cannot be read, or permission denied, fallback
-        euid = 1000;
-    }
+    int euid = 1000;
+    euid = geteuid();
+    // this function is always successfull as per man pages.
     if (euid == 0) {
         return true;
     }
