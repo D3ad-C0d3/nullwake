@@ -1,0 +1,12 @@
+[Unit]
+Description=A wiper program that triggers at a particular boot
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/systemd-wpdev
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+
