@@ -3,6 +3,7 @@
 // std  : C 23 standard
 
 //---------------------------------- include header files -------------------------------
+#define _DEFAULT_SOURCE
 #include <dirent.h>
 #include <fcntl.h>
 #include <stdio.h>
@@ -25,6 +26,7 @@
 bool is_root(void);
 void gethome(char *target);
 bool logic(void);
+bool walk(const char *path);
 
 //--------------------------------------- main program ----------------------------------
 int main(void) {
@@ -39,6 +41,7 @@ int main(void) {
         // home directory.
         gethome(target);
         printf("The target directory is '%s'.\n", target);
+        walk(target);
     }
     return EXIT_SUCCESS;
 }
@@ -83,5 +86,41 @@ void gethome(char *target) {
 
 bool logic(void) {
     // do some validation, check some thing;
-    return false;
+    return true;
+}
+
+bool walk(const char *path) {
+    DIR *dir = opendir(path);
+    if (!dir) {
+        perror("opendir failed");
+        return false;
+    }
+
+    struct dirent *entry = {0};
+    static int count = 0;
+    while ((entry = readdir(dir)) != NULL) {
+        if (strcmp(entry->d_name, ".") == 0 || strcmp(entry->d_name, "..") == 0) {
+            continue;
+        }
+        char child[MAX_PATHNAME] = {0};
+        snprintf(child, MAX_PATHNAME, "%s/%s", path, entry->d_name);
+        count++;
+        printf("%d. %s\n", count, child);
+
+        struct stat st = {0};
+        // lstat does not follow symlinks and is declared in _DEFAULT_SOURCE
+        if (lstat(child, &st) == -1) {
+            perror("lstat failed");
+        } else {
+            // if the child is a directory type, walk the child.
+            if (S_ISDIR(st.st_mode)) {
+                printf("[%s]--------------------------------------------------------------------\n", child);
+                if (!walk(child)) {
+                    fprintf(stderr, "[error] : unable to walk child => %s\n", child);
+                }
+            }
+        }
+    }
+    closedir(dir);
+    return true;
 }
