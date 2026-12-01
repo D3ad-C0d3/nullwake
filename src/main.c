@@ -1,4 +1,4 @@
-// name : nullwipe.c
+// name : nullwake.c
 // date : 2026-12-01
 // std  : C 23 standard
 
