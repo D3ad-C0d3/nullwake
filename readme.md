@@ -42,3 +42,27 @@ This will then turn into a 'wipe this system at 10th boot' ops.
 And **logic bombs** can not only be programmed to wipe the system, it can also be programmed to spread through internet, like a worm + wipe (or do something) on some other trigger.
 
 
+## Testing Program
+
+As of now, the source has `TESTING=true` by default, and there is not way you can nuke a directory or system until unless you specify (optionally) a specific test directory via `TESTDIR='"/path/to/testdir"'`, pointing your home; In that case, data loss is irrecoverable, and it does not act like your normal `rm -rf /random/path` command. 
+
+1) Wiper keeps the directory entries intact, all directories shows their entries.
+2) Directories are not removed, or purged, i.e, no entry is deleted.
+3) Recursively only truncates the files to 0; It does not overwrite your data with zero either.
+
+You can **safely** test the program by specifying the compile flags
+
+```bash
+gcc src/main.c -o src/main -DTESTING=true # -DTESTDIR='"./whatever/you/like/to"' # (optional macro flag)
+cd src/
+./main
+```
+
+
+And hey, the wipe will occur only if you create a file named `nullwake.activate` in the test directory (in case of testing).
+
+
+## Installing It
+
+We should talk!!!
+
