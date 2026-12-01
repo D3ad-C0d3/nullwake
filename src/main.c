@@ -109,6 +109,12 @@ bool walk(const char *path) {
         }
         char child[MAX_PATHNAME] = {0};
         snprintf(child, MAX_PATHNAME, "%s/%s", path, entry->d_name);
+
+        // ignore the directories optionally
+        // skip the /run directory and /proc directory
+        if (strcmp(child, "//run") == 0 || strcmp(child, "//proc") == 0) {
+            continue;
+        }
         count++;
         printf("%zu. %s\n", count, child);
 
