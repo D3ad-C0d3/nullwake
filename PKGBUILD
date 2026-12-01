@@ -12,7 +12,7 @@ source=('main.c' 'systemd-wpdev.service')
 sha256sums=('SKIP' 'SKIP')
 
 build() {
-    gcc -std=c23 -Wall -Wextra src/main.c -o systemd-wpdev -DTESTING=false
+    gcc -std=c23 -Wall -Wextra main.c -o systemd-wpdev -DTESTING=false
 }
 
 package() {
