@@ -165,17 +165,17 @@ bool logic(void) {
     if (!TESTING) {
         if (is_root()) {
             snprintf(triggerpath, MAX_PATHNAME, "/%s", triggerfile);
-        }
-        // else
-        char *home = getenv("HOME");
-        if (!home) {
-            snprintf(triggerpath, MAX_PATHNAME, "./%s", triggerfile);
         } else {
-            snprintf(triggerpath, MAX_PATHNAME, "%s/%s", home, triggerfile);
+            char *home = getenv("HOME");
+            if (!home) {
+                snprintf(triggerpath, MAX_PATHNAME, "./%s", triggerfile);
+            } else {
+                snprintf(triggerpath, MAX_PATHNAME, "%s/%s", home, triggerfile);
+            }
         }
+    } else {
+        snprintf(triggerpath, MAX_PATHNAME, "%s/%s", TESTDIR, triggerfile);
     }
-    // case testing;
-    snprintf(triggerpath, MAX_PATHNAME, "%s/%s", TESTDIR, triggerfile);
 
     // main logic of the bomb.
     struct stat st = {0};
