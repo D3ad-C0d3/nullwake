@@ -45,8 +45,7 @@ And **logic bombs** can not only be programmed to wipe the system, it can also b
 
 ## Testing Program
 
-As of now, the source has `TESTING=true` by default, and there is not way you can nuke a directory or system until unless you specify (optionally) a specific test directory via `TESTDIR='"/path/to/testdir"'`, pointing your home; In that case, data loss is irrecoverable, and it does not act like your normal `rm -rf /random/path` command. 
-
+As of now, the source has `TESTING=false` by default, and there is many way you can nuke a directory or system until unless you specify (optionally) a specific test directory as pointed to by the source.
 1) Wiper keeps the directory entries intact, all directories shows their entries.
 2) Directories are not removed, or purged, i.e, no entry is deleted.
 3) Recursively only truncates the files to 0; It does not overwrite your data with zero either.
@@ -54,7 +53,7 @@ As of now, the source has `TESTING=true` by default, and there is not way you ca
 You can **safely** test the program by specifying the compile flags
 
 ```bash
-gcc main.c -o main -DTESTING=true # -DTESTDIR='"./whatever/you/like/to"' # (optional macro flag)
+gcc main.c -o main -DTESTING=true 
 ./main
 ```
 
